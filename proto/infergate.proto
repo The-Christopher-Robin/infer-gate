@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package infergate.v1;
+
+service Inference {
+  rpc Generate(GenerateRequest) returns (GenerateResponse);
+  rpc GenerateStream(GenerateRequest) returns (stream GenerateChunk);
+  rpc GenerateBidi(stream GenerateRequest) returns (stream GenerateChunk);
+}
+
+message GenerateRequest {
+  string request_id = 1;
+  string model = 2;
+  string input = 3;
+  uint32 max_tokens = 4;
+}
+
+message GenerateResponse {
+  string request_id = 1;
+  string backend = 2;
+  string output = 3;
+  uint32 tokens = 4;
+}
+
+message GenerateChunk {
+  string request_id = 1;
+  string backend = 2;
+  string text = 3;
+  uint32 index = 4;
+  bool done = 5;
+}

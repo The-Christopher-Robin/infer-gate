@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-a
+  namespace: infergate
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend-a
+  template:
+    metadata:
+      labels:
+        app: backend-a
+    spec:
+      containers:
+        - name: backend
+          image: ghcr.io/the-christopher-robin/infer-gate:latest
+          command: ["mock_backend"]
+          env:
+            - name: BACKEND_ID
+              value: backend-a
+            - name: BACKEND_ADDR
+              value: 0.0.0.0:5101
+          ports:
+            - containerPort: 5101
+              name: grpc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-a
+  namespace: infergate
+spec:
+  selector:
+    app: backend-a
+  ports:
+    - name: grpc
+      port: 5101
+      targetPort: grpc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-b
+  namespace: infergate
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend-b
+  template:
+    metadata:
+      labels:
+        app: backend-b
+    spec:
+      containers:
+        - name: backend
+          image: ghcr.io/the-christopher-robin/infer-gate:latest
+          command: ["mock_backend"]
+          env:
+            - name: BACKEND_ID
+              value: backend-b
+            - name: BACKEND_ADDR
+              value: 0.0.0.0:5102
+          ports:
+            - containerPort: 5102
+              name: grpc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-b
+  namespace: infergate
+spec:
+  selector:
+    app: backend-b
+  ports:
+    - name: grpc
+      port: 5102
+      targetPort: grpc

@@ -1,0 +1,68 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - ./config/clickhouse.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  backend-a:
+    build: .
+    command: ["mock_backend"]
+    entrypoint: []
+    environment:
+      BACKEND_ID: backend-a
+      BACKEND_ADDR: 0.0.0.0:5101
+
+  backend-b:
+    build: .
+    command: ["mock_backend"]
+    entrypoint: []
+    environment:
+      BACKEND_ID: backend-b
+      BACKEND_ADDR: 0.0.0.0:5102
+
+  gateway:
+    build: .
+    depends_on:
+      - redis
+      - clickhouse
+      - backend-a
+      - backend-b
+    ports:
+      - "8080:8080"
+      - "50051:50051"
+    environment:
+      API_KEYS: local-dev-key
+      BACKENDS: backend-a=http://backend-a:5101,backend-b=http://backend-b:5102
+      REDIS_URL: redis://redis:6379
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_DATABASE: infergate
+      CLICKHOUSE_EVENTS_TABLE: request_events
+      RATE_CAPACITY: 2000
+      RATE_REFILL_PER_SEC: 1000
+      RUST_LOG: infer_gate=info,tower_http=info
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./observability/grafana-dashboard.json:/var/lib/grafana/dashboards/infergate.json:ro
+      - ./observability/grafana-provisioning.yml:/etc/grafana/provisioning/dashboards/infergate.yml:ro
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer

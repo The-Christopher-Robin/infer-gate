@@ -1,0 +1,50 @@
+{
+  "title": "InferGate",
+  "schemaVersion": 39,
+  "version": 1,
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Requests by status",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "sum by (status) (rate(infergate_requests_total[1m]))",
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "p99 latency",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum by (le, route) (rate(infergate_request_latency_seconds_bucket[1m])))",
+          "legendFormat": "{{route}}"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "In flight",
+      "gridPos": { "x": 0, "y": 8, "w": 8, "h": 5 },
+      "targets": [
+        {
+          "expr": "infergate_in_flight_requests"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Rate limited",
+      "gridPos": { "x": 8, "y": 8, "w": 16, "h": 5 },
+      "targets": [
+        {
+          "expr": "sum by (route) (rate(infergate_rate_limited_total[1m]))",
+          "legendFormat": "{{route}}"
+        }
+      ]
+    }
+  ]
+}

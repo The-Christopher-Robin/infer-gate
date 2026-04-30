@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: infergate-config
+  namespace: infergate
+data:
+  GRPC_ADDR: "0.0.0.0:50051"
+  REST_ADDR: "0.0.0.0:8080"
+  BACKENDS: "backend-a=http://backend-a:5101,backend-b=http://backend-b:5102"
+  REDIS_URL: "redis://redis:6379"
+  CLICKHOUSE_URL: "http://clickhouse:8123"
+  CLICKHOUSE_DATABASE: "infergate"
+  CLICKHOUSE_EVENTS_TABLE: "request_events"
+  RATE_CAPACITY: "2000"
+  RATE_REFILL_PER_SEC: "1000"
+  UPSTREAM_TIMEOUT_MS: "1500"

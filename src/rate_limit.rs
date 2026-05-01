@@ -1,4 +1,4 @@
-use redis::{aio::ConnectionManager, AsyncCommands};
+use redis::aio::ConnectionManager;
 use thiserror::Error;
 use tokio::sync::Mutex;
 
@@ -81,11 +81,11 @@ return { allowed, math.floor(tokens) }
     }
 }
 
-fn current_millis() -> u128 {
+fn current_millis() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .expect("system clock is after unix epoch")
-        .as_millis()
+        .as_millis() as u64
 }
 
 #[derive(Debug)]
